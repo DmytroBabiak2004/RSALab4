@@ -1,0 +1,162 @@
+﻿<Window x:Class="RSALab4.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Шифрування: RSA vs RC5"
+        Height="650" Width="900"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown"
+        Background="#00000000">
+
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#667EEA" Offset="0"/>
+                        <GradientStop Color="#764BA2" Offset="1"/>
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="10">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="Border" x:Key="CardStyle">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="15"/>
+            <Setter Property="Margin" Value="10"/>
+            <Setter Property="Padding" Value="20"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect ShadowDepth="5" BlurRadius="15" Opacity="0.2"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="20">
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#667EEA" Offset="0"/>
+                <GradientStop Color="#764BA2" Offset="1"/>
+            </LinearGradientBrush>
+        </Grid.Background>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,10">
+            <TextBlock Text="RSA vs RC5: Порівняння швидкості шифрування"
+                       FontSize="22"
+                       FontWeight="Bold"
+                       Foreground="White"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Margin="0,10,0,10"/>
+            <Button Content="✕"
+                    Width="35" Height="35"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    FontSize="16"
+                    Click="CloseButton_Click"
+                    ToolTip="Закрити"/>
+        </Grid>
+
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}">
+            <StackPanel Orientation="Vertical" Margin="10">
+
+                <TextBlock Text="Файли та ключі"
+                           FontSize="16"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,10"/>
+
+                <StackPanel Orientation="Horizontal" Margin="0,5">
+                    <TextBox x:Name="InputFileTextBox" IsReadOnly="True" Width="520" Margin="0,0,10,0"/>
+                    <Button Content="Обрати вхідний" Width="150" Click="BrowseInput_Click"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Margin="0,5">
+                    <TextBox x:Name="OutputFileTextBox" IsReadOnly="True" Width="520" Margin="0,0,10,0"/>
+                    <Button Content="Обрати вихідний" Width="150" Click="BrowseOutput_Click"/>
+                </StackPanel>
+
+                <WrapPanel HorizontalAlignment="Left" Margin="0,10,0,0">
+                    <Button Content="🔑 Згенерувати RSA ключі" Click="GenerateRSA_Click"/>
+                    <Button Content="🔒 Зашифрувати RSA" Click="EncryptRSA_Click"/>
+                    <Button Content="🔓 Розшифрувати RSA" Click="DecryptRSA_Click"/>
+                </WrapPanel>
+
+                <WrapPanel HorizontalAlignment="Left">
+                    <Button Content="🔒 Зашифрувати RC5" Click="EncryptRC5_Click"/>
+                    <Button Content="🔓 Розшифрувати RC5" Click="DecryptRC5_Click"/>
+                </WrapPanel>
+
+                <TextBlock Text="Результати вимірювань"
+                           FontSize="16"
+                           FontWeight="SemiBold"
+                           Margin="0,10,0,5"/>
+
+                <Grid Margin="0,5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Margin="5">
+                        <TextBlock Text="RSA" FontWeight="Bold"/>
+                        <TextBlock x:Name="RSAStatus"
+                                   Text="-"
+                                   FontFamily="Consolas"
+                                   Foreground="#333"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Margin="5">
+                        <TextBlock Text="RC5" FontWeight="Bold"/>
+                        <TextBlock x:Name="RC5Status"
+                                   Text="-"
+                                   FontFamily="Consolas"
+                                   Foreground="#333"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Text="Звіт"
+                           FontSize="16"
+                           FontWeight="SemiBold"
+                           Margin="0,10,0,5"/>
+
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                    <Button Content="💾 Зберегти звіт" Width="160" Click="SaveReport_Click"/>
+                    <Button Content="🧹 Очистити" Width="120" Click="Clear_Click"/>
+                </StackPanel>
+
+                <TextBox x:Name="LogTextBox"
+                         Height="130"
+                         IsReadOnly="True"
+                         TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto"
+                         Background="#F1F3F5"
+                         FontFamily="Consolas"
+                         Margin="0,5,0,0"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
